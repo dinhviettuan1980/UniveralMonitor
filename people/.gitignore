@@ -1,0 +1,22 @@
+# Code only: data, photos and secrets stay on the machines that run it.
+venv/
+__pycache__/
+models/
+dh-p2p/target/
+.env
+people.db*
+captures/
+people/
+plates/
+bodies/
+lock/
+snapshots/
+snaps/
+live/
+uploads/
+*.log
+*.out
+*.log.*
+*.out.*
+supervisor.pid
+supervisor.stop

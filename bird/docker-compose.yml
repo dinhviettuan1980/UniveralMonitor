@@ -1,0 +1,32 @@
+# BirdMonitor via Docker. `network_mode: host` is deliberate:
+#  - adb talks to the phone over TCP 5555 and keeps a local server on 5037;
+#  - ffmpeg opens RTSP (dynamic RTP ports) and HTTP streams to the phone;
+#  - when the phone is reached through Tailscale, the host's tailscale0 interface
+#    must be visible to the container.
+# A bridged network would need NAT for RTSP and could not see tailscale0.
+services:
+  birdmonitor:
+    build: .
+    image: birdmonitor:latest
+    container_name: birdmonitor
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      # .env paths are resolved relative to the env file; inside the container use /secrets
+      APNS_KEY_PATH: ${APNS_KEY_PATH_IN_CONTAINER:-}
+    volumes:
+      - ./data:/data
+      - ./secrets:/secrets:ro
+      # adb RSA key: keeps the phone's "Allow USB debugging" authorization across rebuilds
+      - adb-keys:/home/node/.android
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+volumes:
+  adb-keys:

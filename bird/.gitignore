@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+data/*
+!data/.gitkeep
+secrets/
+*.p8
+.DS_Store
+
+# iOS
+ios/*.xcodeproj
+ios/Config/Local.xcconfig
+ios/build/
+DerivedData/
+*.xcuserstate
+xcuserdata/

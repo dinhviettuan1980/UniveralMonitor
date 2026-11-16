@@ -1,0 +1,3 @@
+#include "Base.xcconfig"
+// TestFlight / App Store builds use production APNs.
+APS_ENVIRONMENT = production

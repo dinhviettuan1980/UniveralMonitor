@@ -1,0 +1,42 @@
+# systemd unit — alternative to Docker. Install:
+#   sudo cp deploy/birdmonitor.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now birdmonitor
+# Adjust User/WorkingDirectory if the repo is not in /home/pc1/birdmonitor.
+[Unit]
+Description=BirdMonitor — giám sát vẹt cockatiel
+Documentation=file:///home/pc1/birdmonitor/README.md
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pc1
+Group=pc1
+WorkingDirectory=/home/pc1/birdmonitor
+Environment=NODE_ENV=production
+Environment=BIRDMONITOR_ENV_FILE=/home/pc1/birdmonitor/.env
+# adb keeps its key and server state in $HOME/.android
+Environment=HOME=/home/pc1
+ExecStartPre=-/usr/bin/adb start-server
+ExecStart=/usr/bin/node server/dist/main.js
+Restart=always
+RestartSec=5
+# SIGTERM → graceful shutdown (stop ffmpeg, flush journal, stop playback on the phone).
+KillSignal=SIGTERM
+TimeoutStopSec=30
+# Kill every child (ffmpeg, adb) if the main process dies unexpectedly.
+KillMode=control-group
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=700M
+
+[Install]
+WantedBy=multi-user.target

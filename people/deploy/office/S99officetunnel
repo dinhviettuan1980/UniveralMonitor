@@ -1,0 +1,37 @@
+#!/bin/sh
+# Luckfox board: keep a reverse SSH tunnel to the VPS so it can read the camera
+# (VPS 127.0.0.1:8554 -> board 127.0.0.1:554). Reconnects forever.
+# Install: copy to /etc/init.d/S99officetunnel (chmod +x), key at /userdata/tunnel_key.
+
+VPS=pc1@103.163.216.32
+PIDFILE=/var/run/officetunnel.pid
+
+loop() {
+	while true; do
+		ssh -N -i /userdata/tunnel_key \
+			-o UserKnownHostsFile=/userdata/known_hosts -o StrictHostKeyChecking=accept-new \
+			-o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes \
+			-R 127.0.0.1:8554:127.0.0.1:554 "$VPS"
+		sleep 10
+	done
+}
+
+case "$1" in
+start)
+	loop >/dev/null 2>&1 &
+	echo $! >"$PIDFILE"
+	;;
+stop)
+	[ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null
+	killall -q ssh
+	rm -f "$PIDFILE"
+	;;
+restart)
+	"$0" stop
+	"$0" start
+	;;
+*)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+	;;
+esac

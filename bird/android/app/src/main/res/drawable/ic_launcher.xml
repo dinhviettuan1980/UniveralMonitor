@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small bird with a crest on a teal disc. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#0F6E6E"
+        android:pathData="M24,0a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,8l3,7c4,1 7,4 7,9c0,6 -4,12 -11,14l-3,-1l2,-5c-3,-2 -5,-5 -5,-9c0,-4 2,-7 5,-8z" />
+    <path
+        android:fillColor="#F6C445"
+        android:pathData="M31,20l5,3l-5,2z" />
+</vector>

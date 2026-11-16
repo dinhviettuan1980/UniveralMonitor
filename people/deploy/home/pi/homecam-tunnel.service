@@ -1,0 +1,19 @@
+# Pi -> VPS reverse SSH tunnel so HomeCam can read the camera without Tailscale:
+#   VPS 127.0.0.1:8555  ->  Pi 127.0.0.1:8554 (mediamtx). OfficeCam's Luckfox already uses 8554 on the VPS.
+# Installed by setup-pi-camera.sh (User= is set to the Pi account). The key may only open this one port:
+#   VPS ~/.ssh/authorized_keys:  restrict,port-forwarding,permitlisten="127.0.0.1:8555" ssh-ed25519 AAAA... homecam-pi
+[Unit]
+Description=HomeCam: đường hầm SSH ngược Pi -> VPS (camera cửa nhà vệ sinh)
+After=network-online.target mediamtx.service
+Wants=network-online.target
+
+[Service]
+User=PI_USER
+ExecStart=/usr/bin/ssh -N -i %h/.ssh/homecam_tunnel \
+  -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+  -o ExitOnForwardFailure=yes -R 127.0.0.1:8555:127.0.0.1:8554 pc1@103.163.216.32
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

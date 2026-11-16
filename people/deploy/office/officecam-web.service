@@ -1,0 +1,19 @@
+# Office presence: web UI on 127.0.0.1:8797 + Telegram "đã có mặt" reports.
+[Unit]
+Description=OfficeCam — nhận diện người ở công ty (web + Telegram)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pc1
+Group=pc1
+WorkingDirectory=/home/pc1/officecam
+Environment=TZ=Asia/Ho_Chi_Minh
+ExecStart=/home/pc1/officecam/venv/bin/python serve.py
+Restart=always
+RestartSec=5
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

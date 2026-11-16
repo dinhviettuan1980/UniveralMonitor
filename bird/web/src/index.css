@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink-950: #0b0f14;
+  --color-ink-900: #11171f;
+  --color-ink-800: #18212c;
+  --color-ink-700: #243041;
+  --color-ink-600: #334155;
+  --color-crest: #facc15;
+  --color-cheek: #fb923c;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility card {
+  @apply rounded-2xl border border-ink-700/60 bg-ink-900;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none;
+}
+
+@utility btn-primary {
+  @apply btn bg-crest text-ink-950 hover:bg-yellow-300;
+}
+
+@utility btn-ghost {
+  @apply btn bg-ink-800 text-slate-200 hover:bg-ink-700;
+}
+
+@utility btn-danger {
+  @apply btn bg-red-500/15 text-red-300 hover:bg-red-500/25;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-ink-700 bg-ink-950 px-3 py-2 text-sm outline-none focus:border-crest/70;
+}
+
+@utility label {
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.ripple {
+  animation: ripple 1.4s ease-out infinite;
+}

@@ -1,0 +1,3 @@
+#include "Base.xcconfig"
+// Xcode debug builds talk to the APNs sandbox.
+APS_ENVIRONMENT = development

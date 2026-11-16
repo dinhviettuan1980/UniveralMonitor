@@ -1,0 +1,11 @@
+// Shared build settings. Personal values (Team ID, bundle prefix) live in
+// Local.xcconfig, which is git-ignored. Copy Local.xcconfig.example to start.
+
+BIRDMONITOR_BUNDLE_PREFIX = com.example
+DEVELOPMENT_TEAM =
+BIRDMONITOR_DEFAULT_SERVER = https:/$()/birdapi.tuandv.id.vn
+
+#include? "Local.xcconfig"
+
+BIRDMONITOR_BUNDLE_ID = $(BIRDMONITOR_BUNDLE_PREFIX).birdmonitor
+BIRDMONITOR_APP_GROUP = group.$(BIRDMONITOR_BUNDLE_ID)
