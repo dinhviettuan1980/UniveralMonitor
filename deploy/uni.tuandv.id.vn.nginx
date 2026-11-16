@@ -1,0 +1,86 @@
+# UniveralMonitor: same backend as birdmonitor (bird app at /, people app at /u via the bird server).
+server {
+    server_name uni.tuandv.id.vn;
+
+    # Uploaded sounds (≤ 50 MB) and push-to-talk clips.
+    client_max_body_size 60m;
+    server_tokens off;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Permissions-Policy "camera=(), geolocation=(), microphone=(self)" always;
+
+    # Endless MJPEG / WAV responses: no buffering, long read timeout.
+    location ~ ^/api/(stream|audio)$ {
+        proxy_pass http://birdmonitor_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+        gzip off;
+    }
+
+    location = /ws {
+        proxy_pass http://birdmonitor_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $birdmonitor_connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+    }
+
+    location /api/ {
+        limit_req zone=birdmonitor_api burst=60 nodelay;
+        proxy_pass http://birdmonitor_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Clip recording and calibration take up to ~2 minutes.
+        proxy_read_timeout 180s;
+        proxy_request_buffering off;
+    }
+
+    location / {
+        proxy_pass http://birdmonitor_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+
+
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/uni.tuandv.id.vn/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/uni.tuandv.id.vn/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+
+server {
+    if ($host = uni.tuandv.id.vn) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    server_name uni.tuandv.id.vn;
+    listen 80;
+    listen [::]:80;
+    return 404; # managed by Certbot
+
+
+}

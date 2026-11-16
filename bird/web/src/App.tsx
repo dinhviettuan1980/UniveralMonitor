@@ -87,7 +87,7 @@ function Shell({ onLogout }: { onLogout?: () => void }) {
       <header className="mb-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-lg font-semibold">
-            🐦 BirdMonitor
+            🐦 UniveralMonitor
             {state.status && !state.status.ok && <span className="ml-2 text-red-400">●</span>}
           </h1>
           <nav className="hidden gap-1 sm:flex">
@@ -100,6 +100,10 @@ function Shell({ onLogout }: { onLogout?: () => void }) {
                 {t.label}
               </button>
             ))}
+            {/* UniveralMonitor: the people part (people/serve.py) is served under /u on this site. */}
+            <a href="/u/home" className="rounded-lg px-3 py-1.5 text-sm text-slate-400 hover:text-white">
+              Người
+            </a>
           </nav>
         </div>
         <StatusBar status={state.status} connected={state.connected} />
@@ -115,7 +119,7 @@ function Shell({ onLogout }: { onLogout?: () => void }) {
         {tab === 'log' && <LogPage />}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-ink-700 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-ink-700 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -126,6 +130,10 @@ function Shell({ onLogout }: { onLogout?: () => void }) {
             {t.label}
           </button>
         ))}
+        <a href="/u/home" className="flex flex-col items-center gap-0.5 py-2 text-[11px] text-slate-400">
+          <span className="text-lg leading-none">🧑</span>
+          Người
+        </a>
       </nav>
     </div>
   );

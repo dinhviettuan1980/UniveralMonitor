@@ -17,3 +17,6 @@ ios/build/
 DerivedData/
 *.xcuserstate
 xcuserdata/
+
+# node_modules may be a symlink in UniveralMonitor
+node_modules

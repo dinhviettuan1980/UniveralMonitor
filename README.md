@@ -23,9 +23,19 @@ Một camera nhìn toàn cảnh phòng: phần `bird/` lo con vẹt, phần `peo
 - **Cần quan sát nhất:** chọn một đối tượng ở `/home`, người hay vẹt đều được. Báo cáo sáng đưa đối tượng đó lên đầu; giờ dậy và luật "chưa dậy" áp cho người được chọn.
 - **Thấy ai thì quan sát người đó.** Báo nguy hiểm (nằm dưới sàn, nhà vệ sinh sáng đèn quá lâu) áp cho bất kỳ ai. Không thấy ai thì không báo.
 
+## Địa chỉ
+
+**https://uni.tuandv.id.vn**: một địa chỉ cho máy tính và iPhone (Safari → Chia sẻ → Thêm vào MH chính).
+- `/`: con vẹt (trực tiếp, lịch sử, thiết bị, lộ trình dạy nói, cài đặt). Tab **Người** chuyển sang phần người.
+- `/u/`: phần người (đăng nhập), trang **Người cần quan sát** `/u/home`. Menu **🦜 Vẹt** quay lại phần vẹt.
+
+Server vẹt (`bird/server`, cổng 8787) chuyển tiếp `/u/*` sang `people/serve.py` (cổng 8798, biến `PEOPLE_URL`), bỏ `/u` và gửi `X-Forwarded-Prefix: /u`; trang người tự sửa đường dẫn. nginx: [`deploy/uni.tuandv.id.vn.nginx`](deploy/uni.tuandv.id.vn.nginx) (cùng backend với birdmonitor.tuandv.id.vn).
+
+Điện thoại ở nhà chạy app **RemoteDesk Android** (repo remote-desk): vừa điều khiển từ xa, vừa là camera và loa của phần vẹt. Phần người đọc lại luồng hình của phần vẹt trên VPS, nên điện thoại không phải cài thêm gì.
+
 ## Cài đặt
 
 - `bird/`: xem [bird/README.md](bird/README.md) (server Node trên VPS, app Android trên điện thoại).
-- `people/`: bản ở nhà xem mục "Bản ở nhà (HomeCam)" trong [people/README.md](people/README.md) và [`people/deploy/home/`](people/deploy/home/). Thiết lập đêm đầu: chọn đối tượng, đánh dấu giường, thử Telegram.
+- `people/` trên VPS ở `~/homecam`, dùng chung venv và model của `~/officecam`; service: [`deploy/homecam-*.service`](deploy/). Bản ở nhà xem mục "Bản ở nhà (HomeCam)" trong [people/README.md](people/README.md) và [`people/deploy/home/`](people/deploy/home/). Thiết lập đêm đầu: chọn đối tượng, đánh dấu giường, thử Telegram.
 
 Repo chỉ chứa mã nguồn. Dữ liệu (CSDL, ảnh mặt, bản ghi), file `.env` và model nằm trên máy chạy dịch vụ, không đưa lên đây.

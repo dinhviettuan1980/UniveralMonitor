@@ -74,6 +74,8 @@ export const envSchema = z
     APP_TIMEZONE: z.string().default('Asia/Saigon'),
     DATA_DIR: z.string().default('./data'),
     WEB_DIST_DIR: optionalString,
+    // UniveralMonitor: people/serve.py, served under /u on this site. Empty = off.
+    PEOPLE_URL: z.string().default('http://127.0.0.1:8798'),
 
     FFMPEG_BIN: z.string().default('ffmpeg'),
     FFPROBE_BIN: z.string().default('ffprobe'),

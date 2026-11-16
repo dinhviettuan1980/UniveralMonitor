@@ -420,9 +420,14 @@ def layout(title, body, active="/", logout=False):
     keep = os.environ.get("NAV_PAGES", "").split(",")
     links = "".join(f'<a href="{href}" class="{"on" if href == active else ""}">{label}</a>'
                     for href, label in NAV if keep == [""] or href in keep)
+    # UniveralMonitor: the parrot's own app lives at the root of the same site (BIRD_WEB, e.g. "/").
+    bird = os.environ.get("BIRD_WEB", "")
+    if bird:
+        links = f'<a data-bird href="{bird}">🦜 Vẹt</a>' + links  # data-bird: not rewritten under /u
     out = '<span class="sp"></span><a class="out" href="/logout">Đăng xuất</a>' if logout else ""
     return f"""<!doctype html><html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · PeopleMonitor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{e(title)} · {os.environ.get("APP_NAME", "PeopleMonitor")}</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg">
 <style>{CSS}</style></head><body><nav>{links}{out}</nav><main>{body}</main>{LIGHTBOX_HTML}<script>{LIGHTBOX_JS}</script></body></html>"""
 
 

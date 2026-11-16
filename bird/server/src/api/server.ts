@@ -15,6 +15,7 @@ import type { ApiErrorBody } from '@birdmonitor/shared';
 import type { AppContext } from '../app/context.js';
 import { AppError } from '../util/errors.js';
 import { Auth, FailedAuthLimiter, bearerToken } from './auth.js';
+import { registerPeopleProxy } from './people-proxy.js';
 import { registerRoutes } from './routes.js';
 import { registerStreamRoutes } from './streams.js';
 import { WsHub } from './ws.js';
@@ -133,6 +134,7 @@ export async function createServer(ctx: AppContext): Promise<{ app: FastifyInsta
     return reply.code(404).send(errorBody('NOT_FOUND', 'Không tìm thấy'));
   });
 
+  await registerPeopleProxy(app, env.PEOPLE_URL);
   registerRoutes(app, ctx, auth);
   registerStreamRoutes(app, ctx);
 

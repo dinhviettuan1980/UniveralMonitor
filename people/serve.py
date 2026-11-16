@@ -55,7 +55,7 @@ IMG_ROOTS = {"captures": db.CAPTURES, "people": db.PEOPLE_DIR, "plates": db.PLAT
              "uploads": db.UPLOADS_DIR, "snaps": homewatch.SNAP_DIR}
 
 LOGIN_PAGE = """<!doctype html><html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Đăng nhập · PeopleMonitor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Đăng nhập · UniveralMonitor</title>
 <style>
 :root{{--bg:#f6f7f9;--card:#fff;--fg:#1d2330;--muted:#667085;--line:#d0d5dd;--accent:#2563eb;--err:#d92d20}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#111418;--card:#1a1f26;--fg:#e6e9ef;--muted:#98a2b3;--line:#344054;--accent:#60a5fa;--err:#f97066}}}}
@@ -88,10 +88,27 @@ def valid_session(token):
         return False
 
 
+# Served under a path of another site (UniveralMonitor: birdmonitor.tuandv.id.vn/u/ is proxied here
+# by the bird server, which strips "/u" and sends X-Forwarded-Prefix). Pages keep their absolute
+# links; they are rewritten on the way out.
+ROUTE_ROOTS = ("person|event|faces|people|plate|lock|stranger|strangers|watch|home|img|live|vehicles|suspects|"
+               "settings|dashboard|attendance|stats|casing|door|login|logout|vehicle|suggest")
+LINK_RE = re.compile(r"""(?<!data-bird href=)([`'"])/(?!/)(?=(?:%s)\b|[?"'`])""" % ROUTE_ROOTS)
+
+
+def with_prefix(html, prefix):
+    return LINK_RE.sub(lambda m: m[1] + prefix + "/", html) if prefix else html
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     # -------------------------------------------------------------- plumbing
+    @property
+    def prefix(self):
+        p = (self.headers.get("X-Forwarded-Prefix") or "").rstrip("/")
+        return p if re.fullmatch(r"(/[A-Za-z0-9_-]+)*", p) else ""
+
     def client_ip(self):
         return self.headers.get("X-Real-IP") or self.client_address[0]
 
@@ -108,6 +125,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return False
 
     def send_body(self, code, body, ctype="text/html; charset=utf-8", headers=(), cache="no-store"):
+        if isinstance(body, str) and ctype.startswith("text/html"):
+            body = with_prefix(body, self.prefix)
         data = body if isinstance(body, bytes) else body.encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
@@ -121,6 +140,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def redirect(self, location, headers=()):
         self.send_response(303)
+        if location.startswith("/") and not location.startswith("//"):
+            location = self.prefix + location
         self.send_header("Location", quote(location, safe=":/?&=#%"))
         self.send_header("Content-Length", "0")
         for k, v in headers:
@@ -155,6 +176,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def back(self, fallback="/"):
         ref = self.headers.get("Referer") or ""
         path = urlparse(ref).path if ref else ""
+        if self.prefix and path.startswith(self.prefix + "/"):
+            path = path[len(self.prefix):]  # redirect() adds it back
         return (path + ("?" + urlparse(ref).query if urlparse(ref).query else "")) if path.startswith("/") else fallback
 
     def serve_image(self, root, rel):

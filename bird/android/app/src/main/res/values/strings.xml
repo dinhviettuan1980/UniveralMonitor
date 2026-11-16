@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">BirdMonitor</string>
-    <string name="update_tap_label">BirdMonitor – tự cập nhật</string>
-    <string name="update_tap_desc">Chỉ để tự bấm \"Cài đặt\" khi BirdMonitor đang cập nhật chính nó, sau khi bạn bấm Cập nhật trên web. Ngoài lúc đó dịch vụ này không làm gì.</string>
+    <string name="app_name">UniveralMonitor</string>
+    <string name="update_tap_label">UniveralMonitor – tự cập nhật</string>
+    <string name="update_tap_desc">Chỉ để tự bấm \"Cài đặt\" khi UniveralMonitor đang cập nhật chính nó, sau khi bạn bấm Cập nhật trên web. Ngoài lúc đó dịch vụ này không làm gì.</string>
 </resources>

@@ -1,0 +1,24 @@
+# Home: face + body capture from the phone (via BirdMonitor on this VPS) and the Pi camera (reverse SSH tunnel).
+#   sudo cp deploy/home/homecam-*.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now homecam-capture homecam-web
+[Unit]
+Description=HomeCam — quan sát ở nhà (capture)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pc1
+Group=pc1
+WorkingDirectory=/home/pc1/homecam
+Environment=TZ=Asia/Ho_Chi_Minh
+ExecStart=/home/pc1/officecam/venv/bin/python capture.py
+Restart=always
+RestartSec=10
+# The VPS also runs other apps: never let this one take them down.
+Nice=5
+MemoryMax=650M
+CPUQuota=80%
+
+[Install]
+WantedBy=multi-user.target
