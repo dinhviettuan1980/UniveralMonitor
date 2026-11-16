@@ -17,7 +17,8 @@ Restart=always
 RestartSec=10
 # The VPS also runs other apps: never let this one take them down.
 Nice=5
-MemoryMax=650M
+MemoryHigh=700M
+MemoryMax=900M
 CPUQuota=80%
 
 [Install]
