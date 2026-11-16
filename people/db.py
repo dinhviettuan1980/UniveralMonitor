@@ -14,6 +14,20 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).parent
+
+
+def _load_env():
+    """Every module imports db first: load .env here so settings read at import time
+    (web.CHANNELS, CHANNEL_NAMES, homewatch...) see it under systemd too. Never overrides."""
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+_load_env()
 DB_PATH = Path(os.environ.get("PM_DB") or ROOT / "people.db")  # PM_DB: e.g. an anonymised copy for screenshots
 CAPTURES = ROOT / "captures"
 PEOPLE_DIR = ROOT / "people"

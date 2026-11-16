@@ -336,14 +336,18 @@ class Channel(threading.Thread):
             "-vf", f"fps={DETECT_FPS},{scale}", "-f", "rawvideo", "-pix_fmt", "bgr24", "pipe:1",
         ]
         frame_bytes = w * h * 3
+        fails = 0  # a camera that is off (e.g. the Pi) is retried less and less often, up to once a minute
         while True:
+            started = time.time()
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=frame_bytes)
-            log.info("ch%d: stream started", self.ch)
+            if fails < 3:
+                log.info("ch%d: stream started", self.ch)
             try:
                 while True:
                     buf = proc.stdout.read(frame_bytes)
                     if len(buf) < frame_bytes:
-                        log.warning("ch%d: stream ended", self.ch)
+                        if fails < 3:
+                            log.warning("ch%d: stream ended", self.ch)
                         break
                     frame = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
                     self.process(frame, time.time())
@@ -352,7 +356,10 @@ class Channel(threading.Thread):
             proc.kill()
             proc.wait()
             self.flush(force=True)
-            time.sleep(5)
+            fails = fails + 1 if time.time() - started < 30 else 0
+            if fails == 3:
+                log.warning("ch%d: camera not answering, retrying once a minute", self.ch)
+            time.sleep(min(60, 5 * fails) if fails else 5)
 
     def moving(self, frame):
         size = (MOTION_WIDTH, MOTION_WIDTH * frame.shape[0] // frame.shape[1])
