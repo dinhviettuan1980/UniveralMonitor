@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mắt quan sát (trắng) với con ngươi vàng và đốm đỏ "đang ghi" trên nền xanh lục đậm. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M28,54 C35,42 44,37 54,37 C64,37 73,42 80,54 C73,66 64,71 54,71 C44,71 35,66 28,54 Z" />
+    <path android:fillColor="#F2B705"
+        android:pathData="M54,44 A10,10 0 1,1 53.99,44 Z" />
+    <path android:fillColor="#0F5E59"
+        android:pathData="M54,49 A5,5 0 1,1 53.99,49 Z" />
+    <path android:fillColor="#EF4444"
+        android:pathData="M74,34 A4,4 0 1,1 73.99,34 Z" />
+</vector>

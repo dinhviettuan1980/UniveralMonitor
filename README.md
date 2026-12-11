@@ -39,3 +39,9 @@ Server vẹt (`bird/server`, cổng 8787) chuyển tiếp `/u/*` sang `people/se
 - `people/` trên VPS ở `~/homecam`, dùng chung venv và model của `~/officecam`; service: [`deploy/homecam-*.service`](deploy/). Bản ở nhà xem mục "Bản ở nhà (HomeCam)" trong [people/README.md](people/README.md) và [`people/deploy/home/`](people/deploy/home/). Thiết lập đêm đầu: chọn đối tượng, đánh dấu giường, thử Telegram.
 
 Repo chỉ chứa mã nguồn. Dữ liệu (CSDL, ảnh mặt, bản ghi), file `.env` và model nằm trên máy chạy dịch vụ, không đưa lên đây.
+
+## App Android xem trang (UniMonitor)
+
+[`viewer-android/`](viewer-android/): app WebView mở https://uni.tuandv.id.vn (vẹt + người), đăng nhập SSO ngay trong app, có micro cho nút nói (push-to-talk) và chọn file để tải âm thanh lên. Khác app BirdMonitor: BirdMonitor cài lên điện thoại cạnh lồng làm camera/loa, còn UniMonitor để **xem**.
+
+Build (JDK 17): `cd viewer-android && JAVA_HOME=<jdk17> ./gradlew assembleRelease`, rồi chép `app/build/outputs/apk/release/app-release.apk` thành `download/UniMonitor.apk` trong repo `tuandv`. Bản sau phải build trên cùng máy Mac (ký bằng debug key) mới cài đè được. Link tải: https://tuandv.id.vn/download/UniMonitor.apk
